@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Julien World</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:600px;margin:auto;padding:16px;background:#fbfcff;color:#1d2a6b}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:2px solid #1d2a6b;border-radius:6px}button{background:#1d2a6b;color:#fff}.m{white-space:pre-wrap;border:1px solid #cfd6f0;border-radius:8px;padding:10px;margin:8px 0}</style>
+<body><h1>Julien World</h1><p>Ton tuteur de révision. C’est une IA : elle peut se tromper.</p>
+<h2>1. Acheter un pass</h2><p>Si tu es mineur, demande à un parent de payer. Envoie le montant par Orange Money au <b id="num"></b>, puis écris la référence de la transaction.</p>
+<select id="pass"></select><input id="ref" placeholder="Référence de la transaction"><button id="demander">Envoyer ma référence</button>
+<h2>2. Réviser</h2><p>Garde ton code secret. Il fonctionne dès que ton paiement est vérifié.</p>
+<input id="code" placeholder="Mon code d’accès"><div id="fil"></div><textarea id="texte" rows="3" placeholder="Ma classe, ma matière, mon chapitre…"></textarea><button id="envoi">Envoyer</button>
+<p id="etat" role="status"></p><h2>Contacter le créateur</h2><p>Une question sur ton pass ? <b id="contact"></b></p>
+<p><small>N’écris pas d’informations personnelles.</small></p>
+<script>
+const $=i=>document.getElementById(i);let h=[];
+async function api(u,c){const r=await fetch(u,c&&{method:'POST',body:JSON.stringify(c)});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d}
+const dire=t=>$('etat').textContent=t;
+function bulle(t){const d=document.createElement('div');d.className='m';d.textContent=t;$('fil').append(d)}
+api('/api/infos').then(d=>{$('num').textContent=d.numero;$('contact').textContent=d.contact;for(const[k,p]of Object.entries(d.pass))$('pass').add(new Option(p.jours+' jours : '+p.prix,k))});
+try{$('code').value=localStorage.getItem('code')||''}catch{}
+$('demander').onclick=async()=>{try{const d=await api('/api/demande',{pass:$('pass').value,reference:$('ref').value});$('code').value=d.code;try{localStorage.setItem('code',d.code)}catch{}dire('Reçu. Note ton code : '+d.code)}catch(e){dire(e.message)}};
+$('envoi').onclick=async()=>{const t=$('texte').value.trim();if(!t)return;$('envoi').disabled=true;dire('Julien World réfléchit…');
+try{const d=await api('/api/chat',{code:$('code').value.trim(),messages:[...h,{role:'user',content:t}]});h.push({role:'user',content:t},{role:'assistant',content:d.texte});bulle('Moi : '+t);bulle(d.texte);$('texte').value='';dire('')}catch(e){dire(e.message)}$('envoi').disabled=false};
+</script>

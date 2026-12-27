@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Julien World, activation</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:600px;margin:auto;padding:16px;background:#fbfcff;color:#1d2a6b}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:2px solid #1d2a6b;border-radius:6px}button{background:#1d2a6b;color:#fff}.m{white-space:pre-wrap;border:1px solid #cfd6f0;border-radius:8px;padding:10px;margin:8px 0}</style>
+<body><h1>Activer les passes</h1><p>Vérifie chaque référence et le montant dans ton propre relevé Orange Money avant d’activer.</p>
+<input id="cle" type="password" placeholder="Clé administrateur"><button id="voir">Voir les demandes</button><div id="liste"></div>
+<script>
+const $=i=>document.getElementById(i);
+async function api(c){const r=await fetch('/api/admin',{method:c?'POST':'GET',headers:{'x-admin-key':$('cle').value},body:c&&JSON.stringify(c)});const d=await r.json();if(!r.ok)throw Error(d.erreur);return d}
+async function voir(){try{const d=await api();$('liste').textContent='';
+for(const[code,u]of Object.entries(d)){if(u.fin)continue;const b=document.createElement('div');b.className='m';b.textContent=u.reference+' : pass de '+u.pass+' jours';
+for(const a of['activer','refuser']){const x=document.createElement('button');x.textContent=a;x.onclick=async()=>{await api({code,action:a});voir()};b.append(x)}$('liste').append(b)}
+if(!$('liste').children.length)$('liste').textContent='Aucune demande en attente.'}catch(e){$('liste').textContent=e.message}}
+$('voir').onclick=voir;
+</script>

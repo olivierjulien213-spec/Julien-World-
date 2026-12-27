@@ -1,0 +1,6 @@
+ANTHROPIC_API_KEY=a_remplir
+ADMIN_KEY=choisir_une_longue_phrase_secrete
+PAY_NUMBER=+243 846105166
+CONTACT=WhatsApp : a_remplir
+LIMITE_JOUR=30
+DATA_FILE=data.json
